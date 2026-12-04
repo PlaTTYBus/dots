@@ -1,6 +1,6 @@
 --- a/wallhaven/panel.luau
 +++ b/wallhaven/panel.luau
-@@ -78,6 +78,35 @@
+@@ -110,6 +110,35 @@
    return "'" .. s:gsub("'", "'\\''") .. "'"
  end
  
@@ -33,28 +33,11 @@
 +  end)
 +end
 +
- local function apiKey()
-   local key = noctalia.getConfig("api_key")
-   if type(key) == "string" then
-@@ -463,10 +492,12 @@
-         return
-       end
- 
--      noctalia.setWallpaper(dest)
--      applying = false
--      noctalia.notify(tr("title"), tr("applied"))
--      render()
-+      downscaleToMonitor(dest, function()
-+        noctalia.setWallpaper(dest)
-+        applying = false
-+        noctalia.notify(tr("title"), tr("applied"))
-+        render()
-+      end)
-     end)
-   end)
- end
-@@ -759,8 +790,23 @@
-   }))
+ -- ImageMagick 7 ships `magick`; ImageMagick 6 ships `convert`/`identify`.
+ -- Prefer `magick`, but keep the plugin working on IM6-only distributions.
+ local magickBinary = nil
+@@ -1701,8 +1730,23 @@
+   noctalia.runAsync(`rm -f {shellQuote(cropDirectory())}/*.sock {shellQuote(cropDirectory())}/*.json {shellQuote(cropDirectory())}/*.pid`)
  end
  
 +local defaultsApplied = false
@@ -75,8 +58,19 @@
    closeButton = noctalia.getSetting("shell.show_close_buttons") ~= false
 +  applyDefaultFilters()
    normalizePurityFilters()
-   fetchWallpapers()
- end
+   sweepPreviewLeftovers()
+   sweepCropLeftovers()
+@@ -1785,7 +1829,9 @@
+         render()
+         return
+       end
+-      finishApply(dest)
++      downscaleToMonitor(dest, function()
++        finishApply(dest)
++      end)
+     end)
+     if not started then
+       applying = false
 --- a/wallhaven/plugin.toml
 +++ b/wallhaven/plugin.toml
 @@ -23,6 +23,40 @@
@@ -122,7 +116,7 @@
  entry = "panel.luau"
 --- a/wallhaven/translations/en.json
 +++ b/wallhaven/translations/en.json
-@@ -34,12 +34,29 @@
+@@ -47,12 +47,29 @@
        "description": "Optional Wallhaven API key for higher rate limits and NSFW access",
        "label": "API Key"
      },

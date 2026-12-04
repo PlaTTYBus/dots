@@ -4,8 +4,6 @@
       inputs,
       lib,
       pkgs,
-      self,
-      system,
       ...
     }:
     {
@@ -15,17 +13,6 @@
           package = pkgs.noctalia.overrideAttrs (o: {
             # skip building tests
             mesonFlags = (o.mesonFlags or [ ]) ++ [ (lib.mesonEnable "tests" false) ];
-
-            patches = (o.patches or [ ]) ++ [
-              ../../../patches/noctalia-screenshot-notification.patch
-              # the template hook edits ~/.config/umbriel/config.toml, which does not exist with the nix config
-              ../../../patches/noctalia-umbriel-template-no-apply.patch
-            ];
-
-            postPatch = (o.postPatch or "") + ''
-              substituteInPlace src/capture/screenshot_service.cpp \
-                --replace-fail "@notifySaved@" "${lib.getExe self.packages.${system}.notify-saved}"
-            '';
 
             nativeBuildInputs = o.nativeBuildInputs ++ [ pkgs.wrapGAppsHook3 ];
 

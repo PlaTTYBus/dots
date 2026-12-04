@@ -10,8 +10,8 @@
         inherit (inputs._meta.helium) version;
         src = inputs.helium;
 
+        # always start with a clean sheet, no tabs or windows from the last session
         flags = [
-          "--restore-last-session"
           "--hide-crash-restore-bubble"
         ];
       };
@@ -68,6 +68,9 @@
               (_: {
                 toolbar_pin = "force_pinned";
               });
+
+          # open the new tab page on startup, overrides "continue where you left off"
+          RestoreOnStartup = 5;
 
           BookmarkBarEnabled = true;
           # chromium allows only one managed top level folder

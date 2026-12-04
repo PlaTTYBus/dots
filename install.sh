@@ -6,6 +6,7 @@
 # - Encrypt the pool only for the desktop and tuxedo hosts
 # - Create the media datasets from the flake (custom.zfs.tank), on a second disk for hosts with their own tank pool
 # - Export zpool at the end of the script to avoid "device busy" errors when rebooting
+# - The cli host (wsl, kali, ...) only installs the cli apps into the nix profile and saves the age key, no disk is touched
 # - After nixos-install:
 #   1. Read the username from the flake
 #   2. Save the pasted sops age key to /home/<username>/.config/sops/age/keys.txt
@@ -15,6 +16,95 @@
 set -o errexit
 set -o nounset
 set -o pipefail
+
+flake="github:PlaTTYBus/dots"
+nix_features=(--extra-experimental-features "nix-command flakes pipe-operators" --option tarball-ttl 0)
+nix_eval=(nix eval --raw "${nix_features[@]}")
+
+# asks for the sops age key, sets age_key to the key or to an empty string when skipped
+function read_age_key() {
+    while true; do
+        # -s hides the key while typing / pasting
+        read -rsp "Paste the age secret key (AGE-SECRET-KEY-1...), leave empty to skip: " age_key
+        echo ""
+        # strip surrounding whitespace from pasting
+        age_key=$(echo "$age_key" | tr -d '[:space:]')
+
+        if [[ -z "$age_key" || "$age_key" =~ ^AGE-SECRET-KEY-1[0-9A-Z]{58}$ ]]; then
+            return
+        fi
+
+        echo "Invalid age key, it should look like AGE-SECRET-KEY-1 followed by 58 characters. Please try again."
+    done
+}
+
+# asked first: the cli host only installs into the user profile and never touches a disk
+# the other hosts decide about encryption and whether the media datasets get their own disk
+echo "Available hosts:"
+hosts=("desktop" "tuxedo" "qemu" "cli")
+for i in "${!hosts[@]}"; do
+    printf "%d) %s\n" $((i + 1)) "${hosts[i]}"
+done
+
+while true; do
+    echo
+    read -rp "Enter the number of the host to install: " selection
+    if [[ "$selection" =~ ^[0-9]+$ ]] &&
+       (( selection >= 1 && selection <= ${#hosts[@]} )); then
+        host="${hosts[$((selection - 1))]}"
+        break
+    fi
+    echo "Invalid selection."
+done
+
+# terminal only (wsl, kali, ...): the cli apps of modules/shell go into the nix profile of the current user
+if [[ "$host" == "cli" ]]; then
+    if ! command -v nix >/dev/null 2>&1; then
+        echo "nix is not installed, install it first: https://nixos.org/download"
+        exit 1
+    fi
+    if [[ "$(uname -m)" != "x86_64" ]]; then
+        echo "The cli host is only available for x86_64-linux."
+        exit 1
+    fi
+
+    # nix renamed profile install to profile add
+    profile_add=add
+    if ! nix profile add --help >/dev/null 2>&1; then
+        profile_add=install
+    fi
+
+    if nix profile list "${nix_features[@]}" 2>/dev/null | grep -q "packages\.x86_64-linux\.cli"; then
+        echo "Upgrading the cli apps in the nix profile"
+        nix profile upgrade "${nix_features[@]}" --refresh cli
+    else
+        echo "Installing the cli apps into the nix profile"
+        nix profile "$profile_add" "${nix_features[@]}" "$flake#cli"
+    fi
+
+    # same path as sops-nix on NixOS, gh decrypts its token with it (modules/shell/github.nix) and sops uses it by default
+    echo ""
+    echo "Setting up the sops age key"
+    age_keyfile="${XDG_CONFIG_HOME:-$HOME/.config}/sops/age/keys.txt"
+    read_age_key
+    if [[ -z "$age_key" ]]; then
+        echo "No age key saved, copy it to $age_keyfile to use sops."
+    elif [[ -f "$age_keyfile" ]] && grep -qxFf <(printf '%s\n' "$age_key") "$age_keyfile"; then
+        echo "The age key is already in $age_keyfile"
+    else
+        # umask so the key is never readable by others, not even briefly
+        # appended, so other keys already in the file are kept
+        (umask 077 && mkdir -p "$(dirname "$age_keyfile")" && printf '%s\n' "$age_key" >> "$age_keyfile")
+        chmod 600 "$age_keyfile"
+        echo "Saved age key to $age_keyfile"
+    fi
+    unset age_key
+
+    echo ""
+    echo "Installation complete, only the nix profile and the age key were changed."
+    echo "Start the shell with: fish"
+    exit 0
+fi
 
 function yesno() {
     local prompt="$1"
@@ -79,27 +169,6 @@ function wipe_disk() {
 
     sudo sgdisk --clear "$disk"
 }
-
-flake="github:PlaTTYBus/dots"
-nix_eval=(nix eval --raw --extra-experimental-features "nix-command flakes pipe-operators" --option tarball-ttl 0)
-
-# the host decides about encryption and whether the media datasets get their own disk
-echo "Available hosts:"
-hosts=("desktop" "tuxedo" "qemu")
-for i in "${!hosts[@]}"; do
-    printf "%d) %s\n" $((i + 1)) "${hosts[i]}"
-done
-
-while true; do
-    echo
-    read -rp "Enter the number of the host to install: " selection
-    if [[ "$selection" =~ ^[0-9]+$ ]] &&
-       (( selection >= 1 && selection <= ${#hosts[@]} )); then
-        host="${hosts[$((selection - 1))]}"
-        break
-    fi
-    echo "Invalid selection."
-done
 
 case "$host" in
     desktop|tuxedo)
@@ -251,35 +320,22 @@ gid=$(awk -F: -v u="$user" '$1 == u { print $4 }' /mnt/etc/passwd 2>/dev/null)
 uid=${uid:-1000}
 gid=${gid:-100}
 
-while true; do
-    # -s hides the key while typing / pasting
-    read -rsp "Paste the age secret key (AGE-SECRET-KEY-1...), leave empty to skip: " age_key
-    echo ""
-    # strip surrounding whitespace from pasting
-    age_key=$(echo "$age_key" | tr -d '[:space:]')
-
-    if [[ -z "$age_key" ]]; then
-        echo "WARNING: no age key saved, secrets (including user passwords) will fail to decrypt on boot."
-        echo "Copy the key to $age_keyfile before rebooting."
-        break
-    fi
-
-    if [[ "$age_key" =~ ^AGE-SECRET-KEY-1[0-9A-Z]{58}$ ]]; then
-        # the home directory does not exist yet before first boot, so create the whole tree with the user as owner
-        for dir in "/mnt/home/$user" "/mnt/home/$user/.config" "/mnt/home/$user/.config/sops" "$age_dir"; do
-            sudo install -d -m 700 -o "$uid" -g "$gid" "$dir"
-        done
-        # umask so the key is never readable by others, not even briefly
-        (umask 077 && printf '%s\n' "$age_key" | sudo tee "$age_keyfile" > /dev/null)
-        sudo chown "$uid:$gid" "$age_keyfile"
-        sudo chmod 600 "$age_keyfile"
-        unset age_key
-        echo "Saved age key to $age_keyfile"
-        break
-    fi
-
-    echo "Invalid age key, it should look like AGE-SECRET-KEY-1 followed by 58 characters. Please try again."
-done
+read_age_key
+if [[ -z "$age_key" ]]; then
+    echo "WARNING: no age key saved, secrets (including user passwords) will fail to decrypt on boot."
+    echo "Copy the key to $age_keyfile before rebooting."
+else
+    # the home directory does not exist yet before first boot, so create the whole tree with the user as owner
+    for dir in "/mnt/home/$user" "/mnt/home/$user/.config" "/mnt/home/$user/.config/sops" "$age_dir"; do
+        sudo install -d -m 700 -o "$uid" -g "$gid" "$dir"
+    done
+    # umask so the key is never readable by others, not even briefly
+    (umask 077 && printf '%s\n' "$age_key" | sudo tee "$age_keyfile" > /dev/null)
+    sudo chown "$uid:$gid" "$age_keyfile"
+    sudo chmod 600 "$age_keyfile"
+    echo "Saved age key to $age_keyfile"
+fi
+unset age_key
 
 # clone the flake so it is ready at ~/projects/dots (/etc/nixos and nh point there)
 echo ""

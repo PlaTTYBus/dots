@@ -143,16 +143,35 @@
       systemBuilderCommands = "ln -s ${self.sourceInfo.outPath} $out/src";
     };
 
-    systemd.tmpfiles.rules = [
+    systemd.tmpfiles.settings = {
       # Ensure the user's cache directory exists and is user-owned.
-      "d /home/${user}/.cache 0700 ${user} users -"
-      "z /home/${user}/.cache 0700 ${user} users -"
+      "dots-user-cache"."/home/${user}/.cache" =
+        lib.genAttrs
+          [
+            "d"
+            "z"
+          ]
+          (_: {
+            mode = "0700";
+            inherit user;
+            group = "users";
+          });
 
       # Clean up nixpkgs-review cache on boot.
-      "D! /home/${user}/.cache/nixpkgs-review 1755 ${user} users 5d"
+      "dots-nixpkgs-review"."/home/${user}/.cache/nixpkgs-review"."D!" = {
+        mode = "1755";
+        inherit user;
+        group = "users";
+        age = "5d";
+      };
 
       # Clean up channels so nix stops complaining.
-      "D! /nix/var/nix/profiles/per-user/root 1755 root root 1d"
-    ];
+      "dots-nix-profiles-channels"."/nix/var/nix/profiles/per-user/root"."D!" = {
+        mode = "1755";
+        user = "root";
+        group = "root";
+        age = "1d";
+      };
+    };
   };
 }

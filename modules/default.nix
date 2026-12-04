@@ -23,11 +23,19 @@
       "/etc/nixos" = "/home/${user}/projects/dots";
     };
 
-    # create symlinks
-    systemd.tmpfiles.rules = [
+    systemd.tmpfiles.settings = {
       # delete systemd coredumps older than a week
-      "d /var/lib/systemd/coredump 0755 root root 7d"
-    ]
-    ++ (lib.mapAttrsToList (dest: src: "L+ ${dest} - - - - ${src}") config.custom.symlinks);
+      "dots-systemd-coredump"."/var/lib/systemd/coredump"."d" = {
+        mode = "0755";
+        user = "root";
+        group = "root";
+        age = "7d";
+      };
+
+      # create symlinks
+      "dots-symlinks" = lib.mapAttrs (_dest: src: {
+        "L+".argument = src;
+      }) config.custom.symlinks;
+    };
   };
 }

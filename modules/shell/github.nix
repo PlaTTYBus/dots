@@ -7,15 +7,27 @@
   ...
 }:
 let
+  secret = config.sops.secrets.github_token;
+
   # wrap gh to set GITHUB_TOKEN
   gh = inputs.wrappers.lib.wrapPackage {
     inherit pkgs;
     package = pkgs.gh;
     env.GH_CONFIG_DIR = pkgs.writeTextDir "/config.yml" (lib.strings.toJSON { version = 1; });
     runShell = [
+      # sops-nix only decrypts the secret on NixOS, on the cli host it is decrypted with the
+      # age key in ~/.config/sops/age/keys.txt (see install.sh)
       /* sh */ ''
-        GITHUB_TOKEN=$(cat "${config.sops.secrets.github_token.path}")
-        export GITHUB_TOKEN
+        if [ -r "${secret.path}" ]; then
+          GITHUB_TOKEN=$(cat "${secret.path}")
+          export GITHUB_TOKEN
+        elif [ -z "''${GITHUB_TOKEN:-}" ]; then
+          if token=$(${lib.getExe pkgs.sops} --decrypt --extract '["${secret.key}"]' "${secret.sopsFile}" 2>/dev/null); then
+            GITHUB_TOKEN=$token
+            export GITHUB_TOKEN
+          fi
+          unset token
+        fi
       ''
     ];
   };

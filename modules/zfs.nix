@@ -1,6 +1,7 @@
 # NOTE: zfs datasets are created via install.sh, the tank datasets through custom.zfs.tank.createScript
 {
   config,
+  inputs,
   lib,
   pkgs,
   user,
@@ -8,6 +9,22 @@
 }:
 let
   cfg = config.custom.zfs.tank;
+
+  # zfs 2.4.4 caps at linux 7.2, build the 2.4.5 backport for 7.3 until it lands in nixpkgs
+  # https://github.com/openzfs/zfs/pull/19838
+  zfsOverrides = o: {
+    src = inputs.zfs_2_4_5;
+
+    prePatch = (o.prePatch or "") + ''
+      sed -i 's/^Linux-Maximum:.*/Linux-Maximum: 7.2/' META
+    '';
+
+    configureFlags = o.configureFlags ++ [ "--enable-linux-experimental" ];
+
+    meta = o.meta // {
+      broken = false;
+    };
+  };
 
   # parent of all tank datasets, the whole pool when it lives on its own disk
   tankRoot = if cfg.pool == "zroot" then "zroot/tank" else cfg.pool;
@@ -20,8 +37,6 @@ let
       folders = {
         documents = "Documents";
         desktop = "Desktop";
-        templates = "Templates";
-        public = "Public";
       };
     };
     pictures = {
@@ -87,11 +102,18 @@ in
 
   config = {
     boot = {
-      kernelPackages = pkgs.linuxPackages_xanmod_latest;
+      kernelPackages =
+        assert lib.assertMsg (lib.versionOlder pkgs.zfs_unstable.version "2.4.5")
+          "zfs patch for kernel is no longer needed";
+        pkgs.linuxPackages_xanmod_latest.extend (
+          _: super: {
+            zfs_unstable = super.zfs_unstable.overrideAttrs zfsOverrides;
+          }
+        );
       zfs = {
         devNodes = "/dev/disk/by-partuuid";
 
-        package = pkgs.zfs_unstable;
+        package = pkgs.zfs_unstable.overrideAttrs zfsOverrides;
 
         forceImportRoot = false;
       };

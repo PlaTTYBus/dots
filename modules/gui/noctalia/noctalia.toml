@@ -134,7 +134,7 @@ source = "wallpaper"
 wallpaper_scheme = "m3-tonal-spot"
 
 [theme.templates]
-builtin_ids = ["btop", "umbriel"]
+builtin_ids = ["btop"]
 community_ids = ["yazi"]
 
 [wallpaper]

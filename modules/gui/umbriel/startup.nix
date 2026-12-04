@@ -63,9 +63,11 @@
                             general.autostart = [ s.spawn ];
                             window_rule = [
                                 {
+                                    # only place the windows opened by autostart, later ones fall through to workspace 5
                                     match = {
                                         app_id = "^${lib.escapeRegex s.app_id}$";
                                         is_floating = false;
+                                        at_startup = true;
                                     };
                                     default_workspace = toString s.workspace;
                                 }

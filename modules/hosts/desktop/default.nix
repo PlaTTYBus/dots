@@ -97,5 +97,8 @@
         };
 
         networking.hostId = "9ea0e958";
+
+        # media datasets on the 2TB ssd, zroot is on the 256GB nvme
+        custom.zfs.tank.pool = "ztank";
     };
 }

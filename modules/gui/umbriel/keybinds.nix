@@ -96,12 +96,9 @@
               "Mod+Shift+Up" = "column-move-to-output-up";
               "Mod+Shift+Right" = "column-move-to-output-right";
 
-              "Mod+Shift+Tab" = "window-focus-last";
-
-              "Alt+Tab" = "window-focus-next";
+              # switch between the current and the previously active workspace
+              "Alt+Tab" = "workspace-focus-last";
               "Alt+SHIFT+Tab" = "window-focus-last";
-
-              "Mod+Tab" = "workspace-focus-last";
 
               "Mod+Comma" = "window-consume-or-expel-left";
               "Mod+Period" = "window-consume-or-expel-right";

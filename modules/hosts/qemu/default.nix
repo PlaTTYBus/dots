@@ -1,5 +1,5 @@
 # manual virt-manager settings for this guest
-# - Overview: chipset Q35, firmware UEFI (grub is installed for efi)
+# - Overview: chipset Q35, firmware UEFI (limine is installed for efi)
 # - CPU: "Copy host CPU configuration" (host-passthrough)
 # - Memory: enable shared memory, virtiofs needs it
 # - Storage: create the disk in a pool on /var/lib/libvirt/vms (zfs dataset tuned for qcow2), not the default pool

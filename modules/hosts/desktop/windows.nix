@@ -2,21 +2,17 @@
   hosts = [ "desktop" ];
 
   config = {
+    time.hardwareClockInLocalTime = true;
     # dual boot
     boot = {
-      loader.grub = {
-        extraEntries = ''
-          menuentry "Windows 11" {
-            insmod part_gpt
-            insmod fat
-            insmod search_fs_uuid
-            insmod chain
-            # find the windows efi partition by its bootloader, no hardcoded uuid needed
-            search --no-floppy --file --set=root /EFI/Microsoft/Boot/bootmgfw.efi
-            chainloader /EFI/Microsoft/Boot/bootmgfw.efi
-          }
-        '';
-      };
+      # limine cannot search for a file, so the windows efi partition is addressed by its partition guid
+      # in windows: Get-Partition | Where-Object Type -eq System | Format-List DiskNumber, Guid
+      # in linux: lsblk -o NAME,PARTUUID
+      loader.limine.extraEntries = ''
+        /Windows 11
+            protocol: efi
+            path: guid(024748f4-8407-4c46-99fa-af89977749d2):/EFI/Microsoft/Boot/bootmgfw.efi
+      '';
     };
   };
 }
