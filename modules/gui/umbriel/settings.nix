@@ -242,7 +242,7 @@
                                 };
 
                                 focus = {
-                                    follows_mouse = true;
+                                    follows_mouse = "sloppy"; # "off", "sloppy" or "always"
                                 };
                             };
 
