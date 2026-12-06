@@ -1,32 +1,17 @@
---- a/src/screenshot.rs
-+++ b/src/screenshot.rs
-@@ -38,10 +38,10 @@
-         }
- 
-         if args.notify {
--            show_notification(
--                &format!("Screenshot captured to {}", args.output.display()),
--                Some(&args.output),
--            )?;
-+            Command::new("@notifySaved@")
-+                .arg("Screenshot saved")
-+                .arg(&args.output)
-+                .spawn()?;
-         }
- 
-         Ok(())
+diff --git src/video.rs src/video.rs
+index 28840b2..9fa383a 100644
 --- a/src/video.rs
 +++ b/src/video.rs
-@@ -5,7 +5,7 @@
- use crate::{
-     NoctaliaDmenu, Rofi, SlurpGeom, check_programs,
-     cli::video::{CaptureArea, VideoArgs},
+@@ -8,7 +8,7 @@ use crate::{
+         focal::MenuType,
+         video::{CaptureArea, VideoArgs},
+     },
 -    create_parent_dirs, focal_monitor, iso8601_filename, show_notification,
 +    create_parent_dirs, focal_monitor, iso8601_filename,
      wf_recorder::WfRecorder,
  };
  use execute::Execute;
-@@ -76,14 +76,14 @@
+@@ -79,14 +79,14 @@ impl Screencast {
              video: self.output.clone(),
          };
  
@@ -44,7 +29,7 @@
          // duration provied, recording will stop by itself so no lock file is needed
          if let Some(duration) = self.duration {
              std::thread::sleep(std::time::Duration::from_secs(duration));
-@@ -140,10 +140,13 @@
+@@ -143,10 +143,13 @@ impl Screencast {
              .execute()?;
  
          // show notifcation with the video thumbnail

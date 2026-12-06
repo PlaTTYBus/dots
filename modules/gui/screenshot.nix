@@ -33,7 +33,7 @@
       focal = inputs.focal.packages.${system}.default.overrideAttrs (o: {
         patches = (o.patches or [ ]) ++ [ ../../patches/focal.patch ];
         postPatch = (o.postPatch or "") + ''
-          substituteInPlace src/screenshot.rs src/video.rs \
+          substituteInPlace src/video.rs \
             --replace-fail "@notifySaved@" "${lib.getExe pkgs.custom.notify-saved}"
         '';
       });

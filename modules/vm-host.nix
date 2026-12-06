@@ -30,17 +30,9 @@
                 };
             };
 
-            programs.virt-manager = {
-                enable = true;
-                package = pkgs.symlinkJoin {
-                    name = "virt-manager";
-                    paths = [ pkgs.virt-manager ];
-                    nativeBuildInputs = [ pkgs.makeWrapper ];
-                    postBuild = ''
-                        wrapProgram $out/bin/virt-manager --set GDK_BACKEND x11
-                    '';
-                };
-            };
+            # runs natively on wayland: under xwayland it renders at scale 1 and gets upscaled (blurry on hidpi)
+            # the guest needs spice-vdagent and a tablet input so the mouse is absolute and never grabbed
+            programs.virt-manager.enable = true;
             # pass usb devices (e.g. a wifi adapter) into a vm
             virtualisation.spiceUSBRedirection.enable = true;
             # the nixos firewall otherwise drops dhcp and dns from vms on the default nat network
