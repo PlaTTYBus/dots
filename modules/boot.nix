@@ -14,7 +14,7 @@
           limine = {
             enable = true;
             style = {
-              wallpapers = [ ./boot-wall.png ];
+              wallpapers = [ ./boot-wall.jpg ];
               wallpaperStyle = "stretched";
               interface = {
                 branding = "NixOS";
