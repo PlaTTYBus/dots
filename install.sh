@@ -2,6 +2,7 @@
 
 # CREDITS: Yoinked by Iynaix (https://github.com/iynaix/dotfiles/blob/main/install.sh)
 # Changes I made:
+# - Enable nix-command, flakes and pipe-operators for the whole script via NIX_CONFIG
 # - Check for blkdiscard support and skip if not supported
 # - Encrypt the pool only for the desktop and tuxedo hosts
 # - Create the media datasets from the flake (custom.zfs.tank), on a second disk for hosts with their own tank pool
@@ -18,6 +19,15 @@ set -o nounset
 set -o pipefail
 
 flake="github:PlaTTYBus/dots"
+
+# the installer iso has nix-command and flakes disabled and its /etc/nix/nix.conf is read-only,
+# so enable them for every nix call of this script (and everything it starts) through the environment
+export NIX_CONFIG="extra-experimental-features = nix-command flakes pipe-operators"
+# sudo resets the environment, keep NIX_CONFIG for the commands run as root
+function sudo() {
+    command sudo --preserve-env=NIX_CONFIG "$@"
+}
+
 nix_features=(--extra-experimental-features "nix-command flakes pipe-operators" --option tarball-ttl 0)
 nix_eval=(nix eval --raw "${nix_features[@]}")
 
