@@ -34,10 +34,15 @@
             # saves approx 700 mb
             services.speechd.enable = false;
 
+            # zotero ships its own prebuilt firefox esr 140, which is past end of life,
+            # matched by name so version bumps don't need an update here
+            nixpkgs.config.allowInsecurePredicate =
+                pkg: lib.getName pkg == "firefox-esr-140-bin-unwrapped";
+
             users.users.${user}.packages = with pkgs; [
                 vesktop
                 obsidian
-                stable.zotero
+                zotero
                 stable.firefox
                 spotify
                 super-productivity
