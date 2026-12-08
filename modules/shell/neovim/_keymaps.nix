@@ -17,6 +17,11 @@ in
       (mkKeymap "n" "<PageDown>" "<C-D>")
       (mkKeymap "i" "<PageUp>" "<C-O><C-U>")
       (mkKeymap "i" "<PageDown>" "<C-O><C-D>")
+      # move between splits and zellij panes
+      (mkKeymap "n" "<C-H>" "<cmd>ZellijNavigateLeft<CR>")
+      (mkKeymap "n" "<C-J>" "<cmd>ZellijNavigateDown<CR>")
+      (mkKeymap "n" "<C-K>" "<cmd>ZellijNavigateUp<CR>")
+      (mkKeymap "n" "<C-L>" "<cmd>ZellijNavigateRight<CR>")
       # ctrl-s to save
       (mkKeymap "n" "<C-S>" ":w<CR>")
       (mkKeymap "i" "<C-S>" "<C-O>:up<CR>")

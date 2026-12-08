@@ -49,7 +49,7 @@
                 }
                 {
                     inherit (config.custom.programs.terminal) app_id;
-                    spawn = "ghostty +new-window";
+                    spawn = "ghostty +new-window -e ${lib.getExe pkgs.custom.zellij}";
                     workspace = 2;
                 }
             ];

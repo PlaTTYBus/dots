@@ -32,8 +32,11 @@
       spectre = {
         package = nvim-spectre;
       };
-      vim-tmux-navigator = {
-        package = vim-tmux-navigator;
+      # ctrl hjkl moves between splits and, at the edge, zellij panes (see _keymaps.nix and zellij.nix)
+      # outside of zellij it only moves between splits
+      zellij-nav = {
+        package = zellij-nav-nvim;
+        setup = "require('zellij-nav').setup({})";
       };
     };
 

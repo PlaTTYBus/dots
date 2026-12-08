@@ -35,8 +35,6 @@
         "NIX_LD_LIBRARY_PATH"
         "NIXPKGS_CONFIG"
         "TERMINAL"
-        # sh syntax, tmux falls back to /tmp
-        "TMUX_TMPDIR"
         "XCOMPOSECACHE"
         "XDG_CACHE_HOME"
         "XDG_CONFIG_HOME"
