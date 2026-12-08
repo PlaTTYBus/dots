@@ -107,5 +107,9 @@
       system.stateVersion = "26.05";
 
       programs.fish.package = lib.mkIf (cliBase != null) (lib.mkForce fish);
+
+      # the starship symbols need a nerd font in the terminal, fonts.nix is NixOS only
+      # install.sh links the fonts of the nix profile to where fontconfig of the distro finds them
+      environment.systemPackages = lib.mkIf (cliBase != null) [ pkgs.nerd-fonts.jetbrains-mono ];
     };
 }

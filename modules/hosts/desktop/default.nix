@@ -100,5 +100,6 @@
 
         # media datasets on the 2TB ssd, zroot is on the 256GB nvme
         custom.zfs.tank.pool = "ztank";
+        custom.vms.onTank = true;
     };
 }

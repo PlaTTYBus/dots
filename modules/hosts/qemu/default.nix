@@ -2,7 +2,8 @@
 # - Overview: chipset Q35, firmware UEFI (limine is installed for efi)
 # - CPU: "Copy host CPU configuration" (host-passthrough)
 # - Memory: enable shared memory, virtiofs needs it
-# - Storage: create the disk in a pool on /var/lib/libvirt/vms (zfs dataset tuned for qcow2), not the default pool
+# - Storage: create the disk on the vms dataset (tuned for qcow2, see vm-host.nix): a pool on /var/lib/libvirt/vms,
+#   with custom.vms.onTank the default pool (/var/lib/libvirt/images)
 #   disk bus VirtIO, cache mode none, discard mode unmap, IO mode io_uring
 #   install.sh picks /dev/vda automatically
 # - NIC: device model virtio

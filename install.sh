@@ -92,6 +92,25 @@ if [[ "$host" == "cli" ]]; then
         nix profile "$profile_add" "${nix_features[@]}" "$flake#cli"
     fi
 
+    # fontconfig of other distros never looks into the nix profile, the terminal needs the nerd font for starship
+    # the link follows the profile, so upgrades of the font need no new link
+    echo ""
+    echo "Linking the nerd font of the nix profile"
+    nix_profile="$HOME/.nix-profile"
+    if [[ ! -e "$nix_profile" ]]; then
+        # nix with use-xdg-base-directories
+        nix_profile="${XDG_STATE_HOME:-$HOME/.local/state}/nix/profile"
+    fi
+    fonts_dir="${XDG_DATA_HOME:-$HOME/.local/share}/fonts"
+    mkdir -p "$fonts_dir"
+    ln -sfn "$nix_profile/share/fonts" "$fonts_dir/nix-profile"
+    if command -v fc-cache >/dev/null 2>&1; then
+        fc-cache -f "$fonts_dir"
+    else
+        echo "fc-cache not found, the font is picked up after the next login."
+    fi
+    echo "Set the terminal font to \"JetBrainsMono Nerd Font\" (other fonts fall back to it for the symbols)."
+
     # same path as sops-nix on NixOS, gh decrypts its token with it (modules/shell/github.nix) and sops uses it by default
     echo ""
     echo "Setting up the sops age key"
