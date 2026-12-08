@@ -7,7 +7,8 @@
 # - Encrypt the pool only for the desktop and tuxedo hosts
 # - Create the media datasets from the flake (custom.zfs.tank), on a second disk for hosts with their own tank pool
 # - Export zpool at the end of the script to avoid "device busy" errors when rebooting
-# - The cli host (wsl, kali, ...) only installs the cli apps into the nix profile and saves the age key, no disk is touched
+# - The cli host (wsl, kali, ...) only installs the cli apps into the nix profile, enables flakes in the user nix.conf,
+#   links the nerd font and saves the age key, no disk is touched
 # - After nixos-install:
 #   1. Read the username from the flake
 #   2. Save the pasted sops age key to /home/<username>/.config/sops/age/keys.txt
@@ -92,6 +93,19 @@ if [[ "$host" == "cli" ]]; then
         nix profile "$profile_add" "${nix_features[@]}" "$flake#cli"
     fi
 
+    # nix of other distros ships without flakes, so plain nix commands (profile upgrade, nix shell, ...) work
+    # after the install, extra- keeps the features an installer already enabled (e.g. flakes by determinate)
+    echo ""
+    nix_conf="${XDG_CONFIG_HOME:-$HOME/.config}/nix/nix.conf"
+    features="extra-experimental-features = nix-command flakes pipe-operators"
+    mkdir -p "$(dirname "$nix_conf")"
+    if grep -qxF "$features" "$nix_conf" 2>/dev/null; then
+        echo "The experimental features are already enabled in $nix_conf"
+    else
+        echo "$features" >> "$nix_conf"
+        echo "Enabled the experimental features in $nix_conf"
+    fi
+
     # fontconfig of other distros never looks into the nix profile, the terminal needs the nerd font for starship
     # the link follows the profile, so upgrades of the font need no new link
     echo ""
@@ -130,7 +144,7 @@ if [[ "$host" == "cli" ]]; then
     unset age_key
 
     echo ""
-    echo "Installation complete, only the nix profile and the age key were changed."
+    echo "Installation complete, only the nix profile, nix.conf, the font link and the age key were changed."
     echo "Start the shell with: fish"
     exit 0
 fi
