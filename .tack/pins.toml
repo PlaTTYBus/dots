@@ -91,7 +91,3 @@ type = "fetch"
 url = "https://download.nomachine.com/download/10.2/Linux/nomachine-personal-edition_10.2.3_1_x86_64.tar.gz"
 type = "fixed"
 unpack = "file"
-
-[inputs.zfs_2_4_5]
-url = "github:openzfs/zfs/pull/19838/head"
-type = "fetch"

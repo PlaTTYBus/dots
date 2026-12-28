@@ -19,8 +19,7 @@
     "tack": "github:manic-systems/tack",
     "vpn-switcher": "github:PlaTTYBus/vpn-switcher",
     "wfetch": "github:iynaix/wfetch",
-    "wrappers": "github:BirdeeHub/nix-wrapper-modules",
-    "zfs_2_4_5": "github:openzfs/zfs/pull/19838/head"
+    "wrappers": "github:BirdeeHub/nix-wrapper-modules"
   },
   "focal": {
     "type": "github",
@@ -198,19 +197,6 @@
     "rev": "7689a824420d36f24e1c1c444951486f3cbd14ef",
     "narHash": "sha256-bdUSluiFW641w+kz+KPA7kbCQJuRvoRh4zcdx2WLr+4=",
     "lastModified": 1798166264,
-    "public": true
-  },
-  "zfs_2_4_5": {
-    "type": "github",
-    "owner": "openzfs",
-    "repo": "zfs",
-    "rev": "8e0cdae6fa7651c13efe3b94f1000204b9ea6943",
-    "narHash": "sha256-f6bC9h5+MOWWpcuD3tgRYPC1jRDFsNJtjD8BKe7v8kc=",
-    "lastModified": 1794407883,
-    "archive": {
-      "hash": "sha256-91hS8wuxTGwzFvc7HfXVXcqr+KgY5lHKqHKwhuJr6XU=",
-      "outHash": "sha256-ls0/GL8ttFzqcoD4tojizqqsS8crAHgaRDsunl5WyzY="
-    },
     "public": true
   }
 }
