@@ -68,16 +68,7 @@
             "power"
           ];
         };
-<<<<<<< HEAD
-
-        networking.hostId = "9ea0e958";
-
-        # media datasets on the 2TB ssd, zroot is on the 256GB nvme
-        custom.zfs.tank.pool = "ztank";
-        custom.vms.onTank = true;
-=======
       };
->>>>>>> d9d1d91 (MOD: refactor of multiple modules)
     };
 
     services = {
@@ -109,5 +100,6 @@
 
     # media datasets on the 2TB ssd, zroot is on the 256GB nvme
     custom.zfs.tank.pool = "ztank";
+    custom.vms.onTank = true;
   };
 }
