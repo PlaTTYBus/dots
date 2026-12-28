@@ -226,7 +226,6 @@
 
               mouse = {
                 sensitivity = 0.0;
-                scroll_wheel_step = 60;
               };
 
               cursor = {
