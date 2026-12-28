@@ -34,14 +34,11 @@
       # saves approx 700 mb
       services.speechd.enable = false;
 
-      # zotero ships its own prebuilt firefox esr 140, which is past end of life,
-      # matched by name so version bumps don't need an update here
-      nixpkgs.config.allowInsecurePredicate = pkg: lib.getName pkg == "firefox-esr-140-bin-unwrapped";
-
       users.users.${user}.packages = with pkgs; [
         vesktop
         obsidian
-        zotero
+        # zotero 10 bundles an unfree firefox esr, so hydra never caches it and it builds from source
+        stable.zotero
         stable.firefox
         spotify
         super-productivity
