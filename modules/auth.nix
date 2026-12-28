@@ -1,6 +1,6 @@
 {
   config,
-  pkgs,
+  lib,
   user,
   ...
 }:
@@ -15,34 +15,23 @@
       };
     };
 
-    # keyring settings
-    services.gnome.gnome-keyring.enable = true;
-    security.pam.services.login.enableGnomeKeyring = true;
-
-    sops.secrets.keyring_password.owner = user;
-
-    systemd.user.services.gnome-keyring-unlock = {
-      wantedBy = [ "graphical-session-pre.target" ];
-      before = [ "graphical-session-pre.target" ];
-      serviceConfig = {
-        Type = "dbus";
-        BusName = "org.freedesktop.secrets";
-        ExecStart = pkgs.writeShellScript "gnome-keyring-unlock" ''
-          exec ${pkgs.gnome-keyring}/bin/gnome-keyring-daemon --replace --unlock --foreground \
-            --components=pkcs11,secrets --control-directory="$XDG_RUNTIME_DIR/keyring" \
-            < <(${pkgs.coreutils}/bin/tr -d '\n' < ${config.sops.secrets.keyring_password.path})
-        '';
-        Restart = "on-failure";
-      };
+    # keyring, oo7 provides the secret service instead of gnome-keyring
+    services = {
+      # prevent other modules from turning it back on
+      gnome.gnome-keyring.enable = lib.mkForce false;
+      oo7.enable = true;
     };
 
-    systemd.tmpfiles.rules = [
-      # tmpfiles creates missing parents as root, which locks the user out of ~/.local on a fresh install
-      "d /home/${user}/.local 0755 ${user} users -"
-      "d /home/${user}/.local/share 0755 ${user} users -"
-      "d /home/${user}/.local/share/keyrings 0700 ${user} users -"
-      "f+ /home/${user}/.local/share/keyrings/default 0644 ${user} users - login"
-    ];
+    security.pam.services = {
+      login.oo7.enable = true;
+      greetd.oo7.enable = true;
+    };
+
+    # autologin never sees a password, so oo7 decrypts the keyring with the sops secret,
+    # read as is (a trailing newline would be part of the password)
+    sops.secrets.keyring_password.owner = user;
+    systemd.user.services.oo7-daemon.serviceConfig.LoadCredential =
+      "oo7.keyring-encryption-password:${config.sops.secrets.keyring_password.path}";
 
     security = {
       sudo = {

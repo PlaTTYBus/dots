@@ -7,13 +7,14 @@
         runtimeInputs = with pkgs; [
           coreutils
           libnotify
-          nemo-with-extensions
+          xdg-utils
         ];
         text = /* sh */ ''
           file="$2"
           action=$(notify-send -a "Screenshots" -i "''${3:-$file}" --action=default="Open folder" --wait "$1" "Saved to $file" || true)
           if [[ "$action" == "default" ]]; then
-            exec nemo "$(dirname "$file")"
+            # opens the folder in the default file manager
+            exec xdg-open "$(dirname "$file")"
           fi
         '';
       };

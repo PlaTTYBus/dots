@@ -18,13 +18,6 @@
           description = "An attrset used to generate dconf keyfile.";
         };
         gtk = {
-          bookmarks = lib.mkOption {
-            type = lib.types.listOf lib.types.str;
-            default = [ ];
-            example = [ "/home/jane/Documents" ];
-            description = "File browser bookmarks.";
-          };
-
           font = {
             package = lib.mkOption {
               type = lib.types.package;
@@ -118,13 +111,6 @@
                 ];
               }
             ];
-          };
-
-          hj.xdg = {
-            # use per user settings
-            config.files."gtk-3.0/bookmarks".text = lib.concatMapStringsSep "\n" (
-              b: "file://${b}"
-            ) gtkCfg.bookmarks;
           };
         };
     };

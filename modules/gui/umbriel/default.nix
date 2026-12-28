@@ -67,8 +67,8 @@
 
         xdg.portal = {
           config = {
+            # the file chooser is set to luciole in gui/luciole
             common.default = [ "gtk" ];
-            umbriel."org.freedesktop.impl.portal.FileChooser" = "gtk";
           };
 
           extraPortals = [ pkgs.xdg-desktop-portal-gtk ];

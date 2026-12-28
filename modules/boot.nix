@@ -38,7 +38,7 @@
           timeout = 5;
         };
         supportedFilesystems.ntfs = true;
-        
+
         kernel.sysctl = {
           "vm.swappiness" = 180;
           "vm.page-cluster" = 0;

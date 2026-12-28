@@ -40,6 +40,8 @@
             yazi
           ])
           ++ [
+            # only on the PATH of git via its runtimePkgs, which the fish wrapper does not recurse into
+            pkgs.lazygit
             pkgs.zoxide
           ];
 

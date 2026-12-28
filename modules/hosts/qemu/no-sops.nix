@@ -35,7 +35,7 @@
       # placeholders where the shared modules read their secrets, missing files are skipped by nix !include,
       # openvpn and ssh, so only the ones that would otherwise error are created
       systemd.tmpfiles.rules = [
-        # gnome-keyring-unlock creates and unlocks the login keyring with the same password
+        # oo7 creates and unlocks the keyring with the same password
         "f ${config.sops.secrets.keyring_password.path} 0400 ${user} users - ${password}"
         # gh runs unauthenticated, run "gh auth login" if needed
         "f ${config.sops.secrets.github_token.path} 0400 ${user} users -"

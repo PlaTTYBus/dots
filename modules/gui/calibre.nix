@@ -1,13 +1,16 @@
 {
-  config = { pkgs, ... }:
-  {
-    environment.systemPackages = with pkgs; [
-      calibre
-    ];
+  tags = [ "gui" ];
 
-    services.udisks2 = {
-      enable = true;
-      mountOnMedia = true;
+  config =
+    { pkgs, ... }:
+    {
+      environment.systemPackages = with pkgs; [
+        calibre
+      ];
+
+      services.udisks2 = {
+        enable = true;
+        mountOnMedia = true;
+      };
     };
-  };
 }

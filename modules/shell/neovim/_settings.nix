@@ -66,8 +66,8 @@
     searchCase = "smart";
 
     spellcheck = {
-       enable = true;
-       programmingWordlist.enable = true;
+      enable = true;
+      programmingWordlist.enable = true;
     };
 
     diagnostics = {
@@ -132,7 +132,6 @@
         callback = function() io.write("\027]111\027\\") end,
       })
     '';
-
 
     languages = {
       enableFormat = true;

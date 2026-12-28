@@ -5,6 +5,7 @@
     "hjem": "github:feel-co/hjem",
     "hjem-rum": "github:snugnug/hjem-rum",
     "lamina": "github:iynaix/lamina",
+    "luciole": "github:noctalia-dev/luciole",
     "multiverse": "github:fzakaria/nixpkgs-multiverse",
     "nix-index-database": "github:nix-community/nix-index-database",
     "nixos-hardware": "github:NixOS/nixos-hardware",
@@ -63,6 +64,15 @@
     "rev": "3e6820f0f42a5cc96ea7fa7474ea2c9e92c926a8",
     "narHash": "sha256-qG5XCSDuiLf4AzgrJ890aayWwVe92tPds9QN6FADnAU=",
     "lastModified": 1788571747
+  },
+  "luciole": {
+    "type": "github",
+    "owner": "noctalia-dev",
+    "repo": "luciole",
+    "rev": "a464c8ffe9d1814eccd499f53a93901bef4ddc02",
+    "narHash": "sha256-kaAXKUAAtqNYkIb3HJeMvbA5V65EkLpBl/z9vE4rkoo=",
+    "lastModified": 1798147730,
+    "public": true
   },
   "multiverse": {
     "type": "github",

@@ -12,6 +12,7 @@
           "--octal-permissions" = true;
           "--no-permissions" = true;
           "--hyperlink" = true;
+          "--no-quotes" = true;
         };
         passthru = {
           shellAliases = {
@@ -42,7 +43,7 @@
           fi
 
           # run eza with resolved arguments
-          eza -la --git-ignore --tree --hyperlink --level 5 "$@"
+          eza -la --git-ignore --tree --hyperlink --no-quotes --level 5 "$@"
         '';
       };
     };

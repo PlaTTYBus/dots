@@ -81,7 +81,19 @@
           package = pkgs.custom.noctalia.wrap {
             settings = lib.mkMerge [
               config.custom.programs.noctalia.settings
-              { theme.templates.user = config.custom.programs.noctalia.user-templates; }
+              {
+                theme.templates.user =
+                  config.custom.programs.noctalia.user-templates
+                  |> lib.mapAttrs (
+                    _: template:
+                    {
+                      # dummy values so noctalia doesn't complain about templates that only run a post_hook
+                      input_path = "/home/${user}/.config/user-dirs.conf";
+                      output_path = "/tmp/noctalia_dummy";
+                    }
+                    // template
+                  );
+              }
             ];
           };
           systemd.enable = true;

@@ -15,7 +15,7 @@
       unit = "openvpn-university.service";
 
       systemctl = lib.getExe' config.systemd.package "systemctl";
-      # run "protonvpn signin <username>" once, the session is kept in gnome-keyring
+      # run "protonvpn signin <username>" once, the session is kept in the oo7 keyring
       protonvpn = lib.getExe pkgs.proton-vpn-cli;
 
       # proton always brings its tunnel up as proton0, which skips the slow python startup when it is down
