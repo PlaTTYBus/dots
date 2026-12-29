@@ -36,7 +36,11 @@
           };
 
           umbriel.settings = {
-            general.autostart = [ "${lib.getExe pkgs.brightnessctl} s 60%" ];
+            general = {
+              autostart = [ "${lib.getExe pkgs.brightnessctl} s 60%" ];
+              # x11 apps and games render at 2880x1800 instead of being upscaled, needs a restart
+              xwayland_native_resolution = true;
+            };
           };
         };
       };
