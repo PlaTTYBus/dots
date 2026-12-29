@@ -49,6 +49,14 @@
         ];
       };
 
+      # proton games would open as a tiled window with half of the screen width
+      custom.programs.umbriel.settings.window_rule = [
+        {
+          match.app_id = "^steam_app_[0-9]+$";
+          default_fullscreen = true;
+        }
+      ];
+
       # faster windows synchronization primitives for proton, the module is not loaded on demand
       boot.kernelModules = [ "ntsync" ];
 
